@@ -35,6 +35,15 @@ const envSchema = z.object({
   CLOUDINARY_API_KEY: z.string().min(1, "CLOUDINARY_API_KEY is required"),
 
   CLOUDINARY_API_SECRET: z.string().min(1, "CLOUDINARY_API_SECRET is required"),
+
+  GEMINI_API_KEY: z.string().min(1, "GEMINI_API_KEY is required"),
+
+  GEMINI_MODEL: z.string().min(1).default("gemini-2.5-flash"),
+
+  MCP_SERVER_URL: z
+    .string()
+    .url("MCP_SERVER_URL must be a valid URL")
+    .default("http://127.0.0.1:3001/mcp"),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

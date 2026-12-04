@@ -9,6 +9,7 @@ import designationRoutes from "./modules/designations/designation.routes.js";
 import employeeRoutes from "./modules/employees/employee.routes.js";
 import profileRoutes from "./modules/profile/profile.routes.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
+import chatRoutes from "./modules/chat/chat.routes.js";
 import { globalLimiter } from "./middleware/rate-limit.middleware.js";
 import { env } from "./config/env.js";
 
@@ -24,6 +25,7 @@ app.use(
   }),
 );
 app.use(globalLimiter);
+app.use("/api/chat", express.json({ limit: "64kb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
@@ -40,6 +42,7 @@ app.use("/api/designations", designationRoutes);
 app.use("/api/employees", employeeRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/chat", chatRoutes);
 
 app.use(errorMiddleware);
 export default app;

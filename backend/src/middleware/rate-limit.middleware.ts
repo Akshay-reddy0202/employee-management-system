@@ -61,3 +61,16 @@ export const resetPasswordLimiter = rateLimit({
     message: "Too many password reset attempts. Please try again later.",
   },
 });
+
+export const chatLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+
+  standardHeaders: true,
+  legacyHeaders: false,
+
+  message: {
+    success: false,
+    message: "Too many chat requests. Please try again later.",
+  },
+});
