@@ -1,0 +1,167 @@
+<div class="chat-widget">
+  <section
+    class="chat-drawer"
+    [class.chat-drawer--open]="isOpen()"
+    [attr.aria-hidden]="!isOpen()"
+    aria-label="EMS Assistant Chat"
+  >
+    <header class="chat-drawer__header">
+        <div class="chat-drawer__title-group">
+          <img
+            src="/chatbot.png"
+            alt="EMS Assistant"
+            class="chat-drawer__avatar"
+            width="32"
+            height="32"
+          />
+          <div>
+            <h2 class="chat-drawer__title">EMS Assistant</h2>
+            <p class="chat-drawer__subtitle">Ask about employees, departments, or your profile</p>
+          </div>
+        </div>
+
+        <div class="chat-drawer__header-actions">
+          @if (messages().length > 0) {
+            <button
+              type="button"
+              class="chat-drawer__icon-btn"
+              (click)="clearChat()"
+              [disabled]="isLoading()"
+              title="Clear conversation"
+              aria-label="Clear conversation"
+            >
+              Clear
+            </button>
+          }
+          <button
+            type="button"
+            class="chat-drawer__icon-btn"
+            (click)="closeDrawer()"
+            title="Close chat"
+            aria-label="Close chat"
+          >
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <div class="chat-drawer__messages" #messagesContainer>
+        @if (messages().length === 0) {
+          <div class="chat-drawer__empty">
+            <img
+              src="/chatbot.png"
+              alt="EMS Assistant"
+              class="chat-drawer__empty-icon"
+              width="48"
+              height="48"
+            />
+            <p class="chat-drawer__empty-title">How can I help you today?</p>
+            <p class="chat-drawer__empty-text">
+              I can look up employees, departments, designations, and dashboard metrics, or help you update records with your confirmation.
+            </p>
+            <div class="chat-drawer__starters">
+              @for (prompt of starterPrompts; track prompt) {
+                <button
+                  type="button"
+                  class="chat-drawer__starter-btn"
+                  (click)="useStarterPrompt(prompt)"
+                  [disabled]="isLoading()"
+                >
+                  {{ prompt }}
+                </button>
+              }
+            </div>
+          </div>
+        } @else {
+          @for (msg of messages(); track $index) {
+            <div
+              class="chat-message"
+              [class.chat-message--user]="msg.role === 'user'"
+              [class.chat-message--assistant]="msg.role === 'assistant'"
+            >
+              @if (msg.role === 'assistant') {
+                <div
+                  class="chat-message__bubble chat-message__bubble--markdown"
+                  [innerHTML]="msg.text | markdown"
+                ></div>
+              } @else {
+                <div class="chat-message__bubble">{{ msg.text }}</div>
+              }
+            </div>
+          }
+        }
+
+        @if (isLoading()) {
+          <div class="chat-message chat-message--assistant">
+            <div class="chat-message__bubble chat-message__typing" aria-label="Assistant is typing">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        }
+
+        @if (pendingAction(); as action) {
+          <div class="chat-confirm-card" role="alert">
+            <p class="chat-confirm-card__label">Confirmation Required</p>
+            <p class="chat-confirm-card__summary">{{ action.summary }}</p>
+            <div class="chat-confirm-card__actions">
+              <button
+                type="button"
+                class="chat-confirm-card__btn chat-confirm-card__btn--confirm"
+                (click)="confirmPendingAction()"
+                [disabled]="isLoading()"
+              >
+                Confirm
+              </button>
+              <button
+                type="button"
+                class="chat-confirm-card__btn chat-confirm-card__btn--cancel"
+                (click)="cancelPendingAction()"
+                [disabled]="isLoading()"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (errorMessage(); as error) {
+          <div class="chat-drawer__error" role="alert">
+            {{ error }}
+          </div>
+        }
+      </div>
+
+      <form class="chat-drawer__input-area" (ngSubmit)="sendMessage()">
+        <textarea
+          class="chat-drawer__textarea"
+          rows="1"
+          placeholder="Ask EMS Assistant..."
+          [ngModel]="inputText()"
+          (ngModelChange)="inputText.set($event)"
+          (keydown)="onKeyDown($event)"
+          name="chatInput"
+          [disabled]="isLoading() || pendingAction() !== null"
+        ></textarea>
+      <button
+        type="submit"
+        class="chat-drawer__send-btn"
+        [disabled]="isLoading() || pendingAction() !== null || !inputText().trim()"
+      >
+        Send
+      </button>
+    </form>
+  </section>
+
+  <button
+    type="button"
+    class="chat-launcher"
+    (click)="toggleDrawer()"
+    [attr.aria-expanded]="isOpen()"
+    aria-label="Toggle EMS Assistant"
+    title="EMS Assistant"
+  >
+    <img src="/chatbot.png" alt="EMS Assistant" class="chat-launcher__icon" />
+  </button>
+</div>
