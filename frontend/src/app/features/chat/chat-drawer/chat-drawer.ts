@@ -110,6 +110,10 @@ export class ChatDrawer {
           this.pendingAction.set(response.pendingAction ?? null);
         },
         error: (error: Error) => {
+          this.messages.update((items) => items.slice(0, -1));
+          if (!this.inputText()) {
+            this.inputText.set(trimmed);
+          }
           this.errorMessage.set(error.message);
         },
       });
@@ -122,7 +126,6 @@ export class ChatDrawer {
     }
 
     const history = this.messages().slice(-MAX_HISTORY_MESSAGES);
-    this.pendingAction.set(null);
     this.errorMessage.set(null);
     this.isLoading.set(true);
 
